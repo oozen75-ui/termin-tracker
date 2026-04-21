@@ -8,6 +8,9 @@ on:
     branches: [ master, main ]
   workflow_dispatch:
 
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
 jobs:
   # Linux Build (.deb)
   build-linux:
@@ -31,8 +34,6 @@ jobs:
       run: |
         cd java
         ./gradlew :desktop:packageDeb
-      env:
-        FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
         
     - name: Upload .deb artifact
       uses: actions/upload-artifact@v4
@@ -63,8 +64,6 @@ jobs:
       run: |
         cd java
         .\gradlew.bat :desktop:packageExe
-      env:
-        FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
         
     - name: Upload .exe artifact
       uses: actions/upload-artifact@v4
@@ -95,8 +94,6 @@ jobs:
       run: |
         cd java
         ./gradlew :desktop:packageDmg
-      env:
-        FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
         
     - name: Upload .dmg artifact
       uses: actions/upload-artifact@v4
@@ -105,25 +102,42 @@ jobs:
         path: java/desktop/build/compose/binaries/main/dmg/*.dmg
         if-no-files-found: warn
 
-  # Create Release
+  # Create Release (only on tags)
   release:
     needs: [build-linux, build-windows, build-macos]
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
     
     steps:
     - uses: actions/checkout@v4
     
-    - name: Download all artifacts
+    - name: Download Linux artifact
       uses: actions/download-artifact@v4
+      with:
+        name: termin-tracker-linux
+        path: ./artifacts/linux
+        
+    - name: Download Windows artifact
+      uses: actions/download-artifact@v4
+      with:
+        name: termin-tracker-windows
+        path: ./artifacts/windows
+        
+    - name: Download macOS artifact
+      uses: actions/download-artifact@v4
+      with:
+        name: termin-tracker-macos
+        path: ./artifacts/macos
       
     - name: Create Release
       uses: softprops/action-gh-release@v2
       with:
         files: |
-          termin-tracker-linux/*.deb
-          termin-tracker-windows/*.exe
-          termin-tracker-macos/*.dmg
+          ./artifacts/linux/*.deb
+          ./artifacts/windows/*.exe
+          ./artifacts/macos/*.dmg
         draft: false
         prerelease: false
         generate_release_notes: true
