@@ -22,6 +22,9 @@ dependencies {
     // Selenium for real browser automation
     implementation("org.seleniumhq.selenium:selenium-java:4.18.1")
     implementation("io.github.bonigarcia:webdrivermanager:5.8.0")
+
+    // Playwright for modern browser automation
+    implementation("com.microsoft.playwright:playwright:1.42.0")
     implementation("org.jsoup:jsoup:1.17.2")
     
     // JavaMail for email notifications
