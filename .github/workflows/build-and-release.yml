@@ -20,20 +20,26 @@ jobs:
       with:
         java-version: '17'
         distribution: 'temurin'
+        cache: 'gradle'
         
     - name: Setup Gradle
-      uses: gradle/actions/setup-gradle@v3
+      uses: gradle/actions/setup-gradle@v4
+      with:
+        cache-disabled: true
       
     - name: Build .deb package
       run: |
         cd java
         ./gradlew :desktop:packageDeb
+      env:
+        FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
         
     - name: Upload .deb artifact
       uses: actions/upload-artifact@v4
       with:
         name: termin-tracker-linux
         path: java/desktop/build/compose/binaries/main/deb/*.deb
+        if-no-files-found: warn
 
   # Windows Build (.exe)
   build-windows:
@@ -46,20 +52,26 @@ jobs:
       with:
         java-version: '17'
         distribution: 'temurin'
+        cache: 'gradle'
         
     - name: Setup Gradle
-      uses: gradle/actions/setup-gradle@v3
+      uses: gradle/actions/setup-gradle@v4
+      with:
+        cache-disabled: true
       
     - name: Build .exe package
       run: |
         cd java
         .\gradlew.bat :desktop:packageExe
+      env:
+        FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
         
     - name: Upload .exe artifact
       uses: actions/upload-artifact@v4
       with:
         name: termin-tracker-windows
         path: java/desktop/build/compose/binaries/main/exe/*.exe
+        if-no-files-found: warn
 
   # macOS Build (.dmg) - Optional
   build-macos:
@@ -72,20 +84,26 @@ jobs:
       with:
         java-version: '17'
         distribution: 'temurin'
+        cache: 'gradle'
         
     - name: Setup Gradle
-      uses: gradle/actions/setup-gradle@v3
+      uses: gradle/actions/setup-gradle@v4
+      with:
+        cache-disabled: true
       
     - name: Build .dmg package
       run: |
         cd java
         ./gradlew :desktop:packageDmg
+      env:
+        FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
         
     - name: Upload .dmg artifact
       uses: actions/upload-artifact@v4
       with:
         name: termin-tracker-macos
         path: java/desktop/build/compose/binaries/main/dmg/*.dmg
+        if-no-files-found: warn
 
   # Create Release
   release:
@@ -100,7 +118,7 @@ jobs:
       uses: actions/download-artifact@v4
       
     - name: Create Release
-      uses: softprops/action-gh-release@v1
+      uses: softprops/action-gh-release@v2
       with:
         files: |
           termin-tracker-linux/*.deb
